@@ -1,0 +1,16 @@
+{
+  "id": "trafo",
+  "nome": "Diagnóstico de Transformador",
+  "descricao": "Carregamento, equilíbrio de fases, tensão e ajuste de TAP.",
+  "dono": "Ermita App",
+  "ordem": 3,
+  "cascaMin": "1.0.0",
+  "repo": "Bruno1991/Ermita_Diagnostico_Trafo_App",
+  "porta": 4176,
+  "android": {
+    "pacote": "br.ermita.trafo",
+    "rotulo": "Diagnóstico de Trafo",
+    "apk": "Diagnostico_de_Trafo",
+    "chave": "ERMITA_TRAFO"
+  }
+}
