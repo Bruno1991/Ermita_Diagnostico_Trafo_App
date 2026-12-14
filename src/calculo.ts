@@ -112,7 +112,7 @@ export interface AjusteTensao {
   simulacao: { taps: number; tensao: number }[];
 }
 
-export interface Diagnostico {
+interface Diagnostico {
   /** null: nenhuma corrente informada (ou todas zero). */
   carregamento: Carregamento | null;
   /** Fase-neutro; null: nenhuma tensão informada (ou todas zero). */
