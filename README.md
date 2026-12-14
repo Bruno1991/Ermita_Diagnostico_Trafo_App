@@ -12,7 +12,7 @@ Escolha o nível de tensão e o transformador, digite as correntes e tensões me
 O app mostra o carregamento, a fase mais carregada, a redistribuição sugerida, o transformador recomendado e o TAP. Dá
 para anexar fotos, que entram no PDF.
 
-No topo há só três botões: **histórico**, **tema** (seis) e **claro/escuro**. No fim do formulário:
+No topo há só três botões: **histórico**, **tema** (cinco) e **claro/escuro** (some no tema Windows XP, que só tem o claro). No fim do formulário:
 
 - **Finalizar:** confere o que falta, guarda no histórico e abre a janela com Baixar PDF, Abrir PDF, Compartilhar,
   Editar e Excluir. O histórico guarda os 10 últimos.
