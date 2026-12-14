@@ -4,7 +4,6 @@ import type { TelaProps } from 'kit-campo/app-registros';
 import { copiarTexto } from 'kit-campo/copiar';
 import { BTN_PRIMARY_LG, byId, CALLOUT, h, icon, inputAttrs, marcarFaltando, PAINEL, secao } from 'kit-campo/dom';
 import { showToast } from 'kit-campo/feedback';
-import { dataHoraBR } from 'kit-campo/texto';
 import {
   type AjusteTensao,
   type Carregamento,
@@ -24,7 +23,7 @@ import {
   simulacaoLinhas,
   textoDiagnostico,
 } from './calculo';
-import { camposDe, type Campo, estaVazio, identificacao, invalidos, medicao, type Medicoes, temMedida, trocarClasse } from './medicoes';
+import { camposDe, type Campo, estaVazio, invalidos, medicao, type Medicoes, temMedida, trocarClasse } from './medicoes';
 
 /** Situação do valor: selo sólido com texto branco (texto colorido não tem contraste em todo tema). */
 type Situacao = 'ok' | 'atencao' | 'erro';
@@ -221,12 +220,6 @@ export function trafoScreen(p: TelaProps<Medicoes>): HTMLElement {
   return h(
     'section',
     { id: 'screen-trafo', class: 'space-y-6' },
-    p.reaberta &&
-      h(
-        'div',
-        { class: CALLOUT.warning, role: 'status', 'data-testid': 'corrigindo' },
-        `Corrigindo o diagnóstico do transformador de ${identificacao(p.reaberta.dados)} (finalizado em ${dataHoraBR(new Date(p.reaberta.finalizadoEm))}). Toque em "Finalizar diagnóstico" para guardar a correção, ou em "Limpar" para descartá-la.`,
-      ),
     secao(
       'Diagnóstico de Transformador',
       Zap,
