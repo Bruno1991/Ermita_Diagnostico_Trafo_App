@@ -1,7 +1,7 @@
 {
   "name": "ermita-diagnostico-trafo",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Diagnóstico de Transformador: Carregamento, equilíbrio de fases, tensão e ajuste de TAP.",
   "type": "module",
   "scripts": {
