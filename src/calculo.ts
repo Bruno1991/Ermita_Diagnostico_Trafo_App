@@ -127,12 +127,6 @@ function classificarNaFaixa(v: number, adequada: Faixa, precaria: Faixa): Classi
   return 'ADEQUADA';
 }
 
-/** Classificação da tensão `v` na classe: fase-neutro (padrão) ou fase-fase. */
-export function classificar(classe: Classe, v: number, faseFase = false): Classificacao {
-  const c = CLASSES[classe];
-  return faseFase ? classificarNaFaixa(v, c.adequadaFF, c.precariaFF) : classificarNaFaixa(v, c.adequada, c.precaria);
-}
-
 /** Leituras do sistema da classe com valor (campo preenchido). */
 function lidas<K extends string>(chaves: readonly K[], leituras: Record<K, Leitura>): { chave: K; valor: number }[] {
   return chaves.flatMap((chave) => {

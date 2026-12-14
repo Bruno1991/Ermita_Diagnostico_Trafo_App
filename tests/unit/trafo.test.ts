@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CLASSES, classificar, correnteNominal, diagnosticar, lerNumero, type Medicao, redistribuicaoTexto, textoDiagnostico } from '../../src/calculo';
+import { type Classe, CLASSES, correnteNominal, diagnosticar, lerNumero, type Medicao, redistribuicaoTexto, textoDiagnostico } from '../../src/calculo';
 
 const medicao = (over: Partial<Medicao> = {}): Medicao => ({
   classe: '127/220',
@@ -98,23 +98,29 @@ describe('fase sem leitura (campo vazio)', () => {
 });
 
 describe('tensão e TAP', () => {
+  /** Classificação de uma leitura só (a média é ela mesma): fase-neutro ou fase-fase. */
+  const classificacao = (classe: Classe, v: number, faseFase = false) => {
+    const d = diagnosticar(medicao({ classe, tensoes: { A: v, B: null, C: null }, tensoesFF: { AB: v, BC: null, CA: null } }));
+    return (faseFase ? d.tensaoFF : d.tensao)?.classificacao;
+  };
+
   it('faixas do PRODIST nas bordas (127/220)', () => {
-    expect(classificar('127/220', 117)).toBe('ADEQUADA');
-    expect(classificar('127/220', 133)).toBe('ADEQUADA');
-    expect(classificar('127/220', 116.9)).toBe('PRECÁRIA');
-    expect(classificar('127/220', 110)).toBe('PRECÁRIA');
-    expect(classificar('127/220', 135)).toBe('PRECÁRIA');
-    expect(classificar('127/220', 109.9)).toBe('CRÍTICA');
-    expect(classificar('127/220', 135.1)).toBe('CRÍTICA');
+    expect(classificacao('127/220', 117)).toBe('ADEQUADA');
+    expect(classificacao('127/220', 133)).toBe('ADEQUADA');
+    expect(classificacao('127/220', 116.9)).toBe('PRECÁRIA');
+    expect(classificacao('127/220', 110)).toBe('PRECÁRIA');
+    expect(classificacao('127/220', 135)).toBe('PRECÁRIA');
+    expect(classificacao('127/220', 109.9)).toBe('CRÍTICA');
+    expect(classificacao('127/220', 135.1)).toBe('CRÍTICA');
   });
 
   it('fase-fase do trifásico: 220 V e 380 V', () => {
-    expect(classificar('127/220', 202, true)).toBe('ADEQUADA');
-    expect(classificar('127/220', 232, true)).toBe('PRECÁRIA');
-    expect(classificar('127/220', 190, true)).toBe('CRÍTICA');
-    expect(classificar('220/380', 350, true)).toBe('ADEQUADA');
-    expect(classificar('220/380', 400, true)).toBe('PRECÁRIA');
-    expect(classificar('220/380', 330, true)).toBe('CRÍTICA');
+    expect(classificacao('127/220', 202, true)).toBe('ADEQUADA');
+    expect(classificacao('127/220', 232, true)).toBe('PRECÁRIA');
+    expect(classificacao('127/220', 190, true)).toBe('CRÍTICA');
+    expect(classificacao('220/380', 350, true)).toBe('ADEQUADA');
+    expect(classificacao('220/380', 400, true)).toBe('PRECÁRIA');
+    expect(classificacao('220/380', 330, true)).toBe('CRÍTICA');
   });
 
   it('fase-fase medida: média, classificação e TAP próprios; monofásico só AB', () => {
@@ -131,12 +137,12 @@ describe('tensão e TAP', () => {
   });
 
   it('faixas 220/380 e 115/230', () => {
-    expect(classificar('220/380', 202)).toBe('ADEQUADA');
-    expect(classificar('220/380', 192)).toBe('PRECÁRIA');
-    expect(classificar('220/380', 234)).toBe('CRÍTICA');
-    expect(classificar('115/230', 106)).toBe('ADEQUADA');
-    expect(classificar('115/230', 121.5)).toBe('PRECÁRIA');
-    expect(classificar('115/230', 99)).toBe('CRÍTICA');
+    expect(classificacao('220/380', 202)).toBe('ADEQUADA');
+    expect(classificacao('220/380', 192)).toBe('PRECÁRIA');
+    expect(classificacao('220/380', 234)).toBe('CRÍTICA');
+    expect(classificacao('115/230', 106)).toBe('ADEQUADA');
+    expect(classificacao('115/230', 121.5)).toBe('PRECÁRIA');
+    expect(classificacao('115/230', 99)).toBe('CRÍTICA');
   });
 
   it('abaixo da faixa: elevar TAPs até entrar (cada TAP ≈ 4,37%)', () => {
