@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { APARENCIAS, semAnimacao, violacoes } from 'kit-campo/e2e';
 
 const URL = '/';
 
@@ -66,19 +66,16 @@ test('monofásico: só as fases A e B, AB na fase-fase e os trafos da classe', a
   await expect(page.locator('#trafo-kva option')).toHaveText(['5 kVA', '10 kVA', '15 kVA', '25 kVA', '30 kVA']);
 });
 
-for (const estilo of ['moderno', 'floresta', 'sol-forte', 'win98', 'xp', 'win10']) {
-  for (const tema of ['light', 'dark']) {
-    test(`acessibilidade do tema ${estilo} (${tema}): com o resultado na tela`, async ({ page }) => {
-      await page.addInitScript(([e, t]) => {
-        localStorage.setItem('ferramentas:estilo', e!);
-        localStorage.setItem('ferramentas:theme', t!);
-      }, [estilo, tema]);
-      await page.goto(URL);
-      await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; animation: none !important; }' });
-      await medir(page);
-      await page.locator('#btn-calcular-trafo').click();
-      const { violations } = await new AxeBuilder({ page }).analyze();
-      expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
-    });
-  }
+for (const { estilo, tema, nome } of APARENCIAS) {
+  test(`acessibilidade do tema ${nome}: com o resultado na tela`, async ({ page }) => {
+    await page.addInitScript(([e, t]) => {
+      localStorage.setItem('ferramentas:estilo', e!);
+      localStorage.setItem('ferramentas:theme', t!);
+    }, [estilo, tema]);
+    await page.goto(URL);
+    await semAnimacao(page);
+    await medir(page);
+    await page.locator('#btn-calcular-trafo').click();
+    expect(await violacoes(page, 'resultado')).toEqual([]);
+  });
 }
