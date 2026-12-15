@@ -1,5 +1,6 @@
 import { type Esquema, INVALIDO, texto } from 'kit-campo/esquema';
 import { criarRegistros, type Formulario } from 'kit-campo/registros';
+import { semEquipeDaFolha } from 'kit-campo/turno';
 import { type Classe, CLASSES, type Fase, ORDEM_CLASSES, type ParFF } from './calculo';
 import { estaVazio, type Medicoes, medicoesVazias } from './medicoes';
 
@@ -27,5 +28,10 @@ const MEDICOES: Esquema<Medicoes> = {
 };
 
 /** "Limpar" mantém o nível de tensão. */
-export const FORMULARIO: Formulario<Medicoes> = { esquema: MEDICOES, vazio: (anterior) => medicoesVazias(anterior?.classe), estaVazio };
+// Em uso (Editar do histórico, Finalizar): a equipe que veio sozinha da Folha não conta.
+export const FORMULARIO: Formulario<Medicoes> = {
+  esquema: MEDICOES,
+  vazio: (anterior) => medicoesVazias(anterior?.classe),
+  estaVazio: (d) => estaVazio(semEquipeDaFolha(d)),
+};
 export const registros = criarRegistros(STORAGE_KEY, FORMULARIO);
