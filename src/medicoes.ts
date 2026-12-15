@@ -1,7 +1,11 @@
-import { type Classe, CLASSES, type Fase, fasesDe, kvaTexto, lerNumero, type Medicao, type ParFF, paresDe, rotuloClasse } from './calculo';
+import { type Classe, CLASSES, diagnosticar, type Fase, fasesDe, kvaTexto, lerNumero, type Medicao, type ParFF, paresDe, rotuloClasse, textoDiagnostico } from './calculo';
 
 /** O formulário do diagnóstico: cada medida guarda o texto como foi digitado ('' = não medido). Sem DOM. */
 export interface Medicoes {
+  /** Identificação do serviço, como no Acionamento: vai no topo do PDF e do texto copiado. */
+  ocorrencia: string;
+  equipe: string;
+  endereco: string;
   classe: Classe;
   kva: number;
   correntes: Record<Fase, string>;
@@ -11,7 +15,7 @@ export interface Medicoes {
 }
 
 export function medicoesVazias(classe: Classe = '127/220'): Medicoes {
-  return { classe, kva: CLASSES[classe].kvas[0]!, correntes: { A: '', B: '', C: '' }, neutro: '', tensoes: { A: '', B: '', C: '' }, tensoesFF: { AB: '', BC: '', CA: '' } };
+  return { ocorrencia: '', equipe: '', endereco: '', classe, kva: CLASSES[classe].kvas[0]!, correntes: { A: '', B: '', C: '' }, neutro: '', tensoes: { A: '', B: '', C: '' }, tensoesFF: { AB: '', BC: '', CA: '' } };
 }
 
 /** Um campo de medida visível na classe escolhida. */
@@ -37,13 +41,17 @@ export function camposDe(classe: Classe): Campo[] {
 
 /** Classe nova: a medida de fase que ela não tem é apagada, e o trafo volta a um que exista nela. */
 export function trocarClasse(d: Medicoes, classe: Classe): Medicoes {
-  const nova = medicoesVazias(classe);
+  const nova = { ...medicoesVazias(classe), ocorrencia: d.ocorrencia, equipe: d.equipe, endereco: d.endereco };
   for (const c of camposDe(classe)) c.gravar(nova, c.ler(d));
   if (CLASSES[classe].kvas.includes(d.kva)) nova.kva = d.kva;
   return nova;
 }
 
-export const estaVazio = (d: Medicoes): boolean => camposDe(d.classe).every((c) => !c.ler(d).trim());
+/** Nenhuma medida digitada. */
+export const semLeitura = (d: Medicoes): boolean => camposDe(d.classe).every((c) => !c.ler(d).trim());
+
+/** Nada digitado. */
+export const estaVazio = (d: Medicoes): boolean => !d.ocorrencia.trim() && !d.equipe.trim() && !d.endereco.trim() && semLeitura(d);
 
 /** Campos com texto que não é número ("12A"). */
 export const invalidos = (d: Medicoes): Campo[] => camposDe(d.classe).filter((c) => Number.isNaN(lerNumero(c.ler(d))));
@@ -68,5 +76,24 @@ export function medicao(d: Medicoes): Medicao {
   };
 }
 
-/** "75 kVA Trifásico 127/220 V". */
-export const identificacao = (d: Medicoes): string => `${kvaTexto(d.kva)} ${rotuloClasse(d.classe)}`;
+/** "Ocorrência 123 · 75 kVA Trifásico 127/220 V" (sem número, só o transformador). */
+export function identificacao(d: Medicoes): string {
+  const oc = d.ocorrencia.trim();
+  return `${oc ? `Ocorrência ${oc} · ` : ''}${kvaTexto(d.kva)} ${rotuloClasse(d.classe)}`;
+}
+
+/** Linhas da identificação do serviço, no topo do texto copiado (só o que foi preenchido). */
+export function cabecalhoTexto(d: Medicoes): string[] {
+  const linhas = ([
+    ['Número da Ocorrência', d.ocorrencia],
+    ['Equipe', d.equipe],
+    ['Endereço/UTM', d.endereco],
+  ] as const).flatMap(([rotulo, v]) => (v.trim() ? [`${rotulo}: ${v.trim()}`] : []));
+  return linhas.length ? [...linhas, ''] : [];
+}
+
+/** O texto do Copiar e do "Diagnóstico consolidado": a identificação e o diagnóstico. */
+export function textoCompleto(d: Medicoes): string {
+  const m = medicao(d);
+  return [...cabecalhoTexto(d), textoDiagnostico(m, diagnosticar(m))].join('\n');
+}

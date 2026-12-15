@@ -1,10 +1,11 @@
-import { Activity, ClipboardPaste, Gauge, Zap } from 'lucide';
+import { Activity, ClipboardList, Gauge, Zap } from 'lucide';
 import { acoesFormulario } from 'kit-campo/acoes';
 import type { TelaProps } from 'kit-campo/app-registros';
 import { copiarTexto } from 'kit-campo/copiar';
-import { BTN_PRIMARY_LG, btn, byId, CALLOUT, h, icon, inputAttrs, marcarFaltando, PAINEL, secao } from 'kit-campo/dom';
+import { BTN_PRIMARY_LG, byId, CALLOUT, h, icon, inputAttrs, marcarFaltando, PAINEL, secao } from 'kit-campo/dom';
 import { showToast } from 'kit-campo/feedback';
-import { lerTurno } from 'kit-campo/turno';
+import { campoOcorrencia, campoRotulado } from 'kit-campo/ocorrencia';
+import { equipeAoAbrir, lerTurno } from 'kit-campo/turno';
 import {
   type AjusteTensao,
   type Carregamento,
@@ -22,10 +23,8 @@ import {
   repotencializacaoLinhas,
   rotuloClasse,
   simulacaoLinhas,
-  textoDiagnostico,
 } from './calculo';
-import { osComMedicao, usarMedicoes } from './folha';
-import { camposDe, type Campo, estaVazio, invalidos, medicao, type Medicoes, temMedida, trocarClasse } from './medicoes';
+import { camposDe, type Campo, estaVazio, semLeitura, textoCompleto, invalidos, medicao, type Medicoes, temMedida, trocarClasse } from './medicoes';
 
 /** Situação do valor: selo sólido com texto branco (texto colorido não tem contraste em todo tema). */
 type Situacao = 'ok' | 'atencao' | 'erro';
@@ -170,7 +169,7 @@ export function trafoScreen(p: TelaProps<Medicoes>): HTMLElement {
   );
 
   function desenharResultado(): void {
-    if (!calculado || estaVazio(d)) {
+    if (!calculado || semLeitura(d)) {
       resultado.replaceChildren();
       return;
     }
@@ -186,7 +185,7 @@ export function trafoScreen(p: TelaProps<Medicoes>): HTMLElement {
         r.tensao ? blocoTensao(r.tensao, 'fase-neutro', 'trafo') : falta('Informe as tensões fase-neutro.'),
         r.tensaoFF && h('div', { class: 'border-t border-fg/10 pt-4' }, blocoTensao(r.tensaoFF, 'fase-fase', 'trafo-ff')),
       ),
-      secao('Diagnóstico consolidado', Zap, h('pre', { id: 'trafo-consolidado', class: `${PAINEL} p-4 text-sm text-fg whitespace-pre-wrap break-words font-sans` }, textoDiagnostico(m, r))),
+      secao('Diagnóstico consolidado', Zap, h('pre', { id: 'trafo-consolidado', class: `${PAINEL} p-4 text-sm text-fg whitespace-pre-wrap break-words font-sans` }, textoCompleto(d))),
     );
   }
 
@@ -211,29 +210,29 @@ export function trafoScreen(p: TelaProps<Medicoes>): HTMLElement {
 
   function copiar(): void {
     calcular();
-    const m = medicao(d);
-    void copiarTexto(textoDiagnostico(m, diagnosticar(m)), 'Diagnóstico copiado.');
+    void copiarTexto(textoCompleto(d), 'Diagnóstico copiado.');
   }
 
-  /** Só no hub, com medidas numa OS comercial da Folha: preenche os campos vazios com elas. */
-  function botaoFolha(): HTMLElement[] {
-    if (!osComMedicao(lerTurno())) return [];
-    const usar = (): void => {
-      const os = osComMedicao(lerTurno());
-      if (!os) return;
-      const { d: novo, usadas, fora } = usarMedicoes(d, os);
-      const daOS = `da OS ${os.numero || 'S/N'}`;
-      if (!usadas) {
-        showToast(`Nada a preencher: os campos já têm valor ou as medidas ${daOS} não são deste nível de tensão.`, 'info');
-        return;
-      }
-      d = novo;
-      desenharCampos();
-      mudou();
-      showToast(`${usadas === 1 ? '1 medida' : `${usadas} medidas`} ${daOS}.${fora > 0 ? ' Algumas não cabem neste nível de tensão: confira.' : ''}`, 'success');
-    };
-    return [h('button', { type: 'button', id: 'btn-usar-folha', class: `${btn('outline')} w-full`, onClick: usar }, icon(ClipboardPaste, 'w-5 h-5'), 'Usar medições da Folha')];
+  // --- Identificação do serviço (como no Acionamento) ------------------------------------------------------------
+
+  // No hub, um diagnóstico novo recebe a equipe do cabeçalho da Folha (gravada junto com a próxima alteração).
+  const turno = lerTurno();
+  d.equipe = equipeAoAbrir(turno, p.reaberta === null && estaVazio(d)) ?? d.equipe;
+
+  /** Campo de identificação: grava e só troca o texto do consolidado (o cálculo não muda). */
+  function identificacaoCampo(chave: 'ocorrencia' | 'equipe' | 'endereco', id: string, input?: 'numeric' | 'longo'): HTMLInputElement | HTMLTextAreaElement {
+    const el = input === 'longo' ? h('textarea', { id, class: 'field', ...inputAttrs('longo'), rows: '2' }) : h('input', { id, class: 'field', autocomplete: 'off', ...inputAttrs(input ?? 'text') });
+    el.value = d[chave];
+    el.addEventListener('input', () => {
+      d[chave] = el.value;
+      p.onChange(structuredClone(d));
+      const consolidado = resultado.querySelector('#trafo-consolidado');
+      if (consolidado) consolidado.textContent = textoCompleto(d);
+    });
+    return el;
   }
+  const numero = identificacaoCampo('ocorrencia', 'trafo-ocorrencia', 'numeric');
+  const endereco = identificacaoCampo('endereco', 'trafo-endereco', 'longo');
 
   desenharKvas();
   desenharCampos();
@@ -243,11 +242,17 @@ export function trafoScreen(p: TelaProps<Medicoes>): HTMLElement {
     'section',
     { id: 'screen-trafo', class: 'space-y-6' },
     secao(
+      'Dados do serviço',
+      ClipboardList,
+      campoOcorrencia('Número da Ocorrência', { numero, endereco }, turno),
+      campoRotulado('Equipe', identificacaoCampo('equipe', 'trafo-equipe')),
+      campoRotulado('Endereço/UTM', endereco),
+    ),
+    secao(
       'Diagnóstico de Transformador',
       Zap,
       h('div', null, h('label', { for: 'trafo-classe', class: 'lbl' }, 'Nível de tensão'), selClasse),
       h('div', null, h('label', { for: 'trafo-kva', class: 'lbl' }, 'Transformador'), selKva),
-      ...botaoFolha(),
       campos,
       h(
         'button',

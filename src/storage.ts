@@ -15,6 +15,9 @@ const KVAS = new Set(Object.values(CLASSES).flatMap((c) => [...c.kvas]));
 
 /** Classe ou trafo desconhecido invalida (trocar em silêncio mudaria o resultado); medida ilegível volta vazia. */
 const MEDICOES: Esquema<Medicoes> = {
+  ocorrencia: texto,
+  equipe: texto,
+  endereco: texto,
   classe: (v) => (ORDEM_CLASSES.includes(v as Classe) ? (v as Classe) : INVALIDO),
   kva: (v) => (KVAS.has(v as number) ? (v as number) : INVALIDO),
   correntes: (v) => textos(FASES, v),

@@ -21,6 +21,12 @@ describe('PDF do Diagnóstico de Transformador', () => {
     for (const t of ['DIAGNÓSTICO DE TRANSFORMADOR', 'Trifásico 127/220 V', '108,0% \\(SOBRECARGA\\)', '45 kVA', 'ELEVAR', 'Classificação fase-fase', 'Não medido', 'FOTO 1']) expect(out, t).toContain(latin1(t));
   });
 
+  it('identificação do serviço no topo, como no Acionamento, e a ocorrência no rodapé de toda folha', () => {
+    const out = buildTrafoPdf({ ...m, ocorrencia: '2026123', equipe: 'cacpl84', endereco: '20L 667392 8737664' }, [], quando).output();
+    for (const t of ['Número da Ocorrência', '2026123', 'CACPL84', 'Endereço/UTM', '20L 667392 8737664', 'OCORRÊNCIA 2026123']) expect(out, t).toContain(latin1(t));
+    expect(buildTrafoPdf(m, [], quando).output()).toContain(latin1('OCORRÊNCIA S/N'));
+  });
+
   it('sem as tensões: diz o que faltou em vez de calcular', () => {
     const out = buildTrafoPdf({ ...m, tensoes: { A: '', B: '', C: '' }, tensoesFF: { AB: '', BC: '', CA: '' } }, [], quando).output();
     expect(out).toContain(latin1('Não informada'));

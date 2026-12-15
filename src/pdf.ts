@@ -23,6 +23,8 @@ import { medicao, type Medicoes } from './medicoes';
 /** PDF do diagnóstico: transformador, medições e as duas seções do resultado, na ordem da tela; depois as fotos. */
 
 const item = (i: string, resposta: string): Linha => ({ item: i, resposta });
+/** Identificação como no PDF do Acionamento: em maiúsculas; vazia vira travessão (ou `vazio`). */
+const dado = (s: string, vazio = '—'): string => s.trim().toLocaleUpperCase('pt-BR') || vazio;
 const leitura = (v: Leitura, unidade: string) => (v === null ? 'Não medido' : `${num(v)} ${unidade}`);
 
 function linhasTensao(t: AjusteTensao, tipo: 'fase-neutro' | 'fase-fase'): Linha[] {
@@ -40,6 +42,9 @@ function linhasDiagnostico(dados: Medicoes): Linha[] {
   const d = diagnosticar(m);
   const c = d.carregamento;
   return [
+    item('Número da Ocorrência', dado(dados.ocorrencia)),
+    item('Equipe', dado(dados.equipe)),
+    item('Endereço/UTM', dado(dados.endereco)),
     { secao: 'TRANSFORMADOR' },
     item('Nível de tensão', rotuloClasse(m.classe)),
     item('Transformador', kvaTexto(m.kva)),
@@ -68,7 +73,7 @@ function linhasDiagnostico(dados: Medicoes): Linha[] {
 
 export function buildTrafoPdf(d: Medicoes, fotos: readonly FotoPdf[], geradoEm: Date): jsPDF {
   const titulo = 'DIAGNÓSTICO DE TRANSFORMADOR';
-  return montarRelatorio({ titulo, linhas: linhasDiagnostico(d), rodape: `${titulo} · ${kvaTexto(d.kva)} · ${d.classe} V` }, fotos, geradoEm);
+  return montarRelatorio({ titulo, linhas: linhasDiagnostico(d), rodape: `${titulo} · OCORRÊNCIA ${dado(d.ocorrencia, 'S/N')} · ${kvaTexto(d.kva)} · ${d.classe} V` }, fotos, geradoEm);
 }
 
 export const montar: PdfRegistros<Medicoes>['montar'] = (r, fotos) => ({
