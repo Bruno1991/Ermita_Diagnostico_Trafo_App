@@ -12,6 +12,8 @@ export interface Medicoes {
   neutro: string;
   tensoes: Record<Fase, string>;
   tensoesFF: Record<ParFF, string>;
+  /** A equipe que veio sozinha da Folha, no hub (kit-campo/turno); fica de fora se não veio. */
+  equipeDaFolha?: string;
 }
 
 export function medicoesVazias(classe: Classe = '127/220'): Medicoes {
@@ -44,7 +46,7 @@ export function trocarClasse(d: Medicoes, classe: Classe): Medicoes {
   const nova = { ...medicoesVazias(classe), ocorrencia: d.ocorrencia, equipe: d.equipe, endereco: d.endereco };
   for (const c of camposDe(classe)) c.gravar(nova, c.ler(d));
   if (CLASSES[classe].kvas.includes(d.kva)) nova.kva = d.kva;
-  return nova;
+  return d.equipeDaFolha === undefined ? nova : { ...nova, equipeDaFolha: d.equipeDaFolha };
 }
 
 /** Nenhuma medida digitada. */

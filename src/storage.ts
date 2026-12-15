@@ -1,6 +1,6 @@
 import { type Esquema, INVALIDO, texto } from 'kit-campo/esquema';
 import { criarRegistros, type Formulario } from 'kit-campo/registros';
-import { semEquipeDaFolha } from 'kit-campo/turno';
+import { lerEquipeDaFolha, semEquipeDaFolha } from 'kit-campo/turno';
 import { type Classe, CLASSES, type Fase, ORDEM_CLASSES, type ParFF } from './calculo';
 import { estaVazio, type Medicoes, medicoesVazias } from './medicoes';
 
@@ -25,6 +25,7 @@ const MEDICOES: Esquema<Medicoes> = {
   neutro: texto,
   tensoes: (v) => textos(FASES, v),
   tensoesFF: (v) => textos(PARES, v),
+  equipeDaFolha: lerEquipeDaFolha,
 };
 
 /** "Limpar" mantém o nível de tensão. */

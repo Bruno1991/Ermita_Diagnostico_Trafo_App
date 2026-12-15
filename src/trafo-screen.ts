@@ -5,7 +5,7 @@ import { copiarTexto } from 'kit-campo/copiar';
 import { BTN_PRIMARY_LG, byId, CALLOUT, h, icon, inputAttrs, marcarFaltando, PAINEL, secao } from 'kit-campo/dom';
 import { showToast } from 'kit-campo/feedback';
 import { campoOcorrencia, campoRotulado } from 'kit-campo/ocorrencia';
-import { equipeAoAbrir, lerTurno } from 'kit-campo/turno';
+import { lerTurno, receberEquipe } from 'kit-campo/turno';
 import {
   type AjusteTensao,
   type Carregamento,
@@ -217,7 +217,7 @@ export function trafoScreen(p: TelaProps<Medicoes>): HTMLElement {
 
   // No hub, um diagnóstico novo recebe a equipe do cabeçalho da Folha (gravada junto com a próxima alteração).
   const turno = lerTurno();
-  d.equipe = equipeAoAbrir(turno, p.reaberta === null && estaVazio(d)) ?? d.equipe;
+  receberEquipe(d, p.reaberta === null, estaVazio, turno);
 
   /** Campo de identificação: grava e só troca o texto do consolidado (o cálculo não muda). */
   function identificacaoCampo(chave: 'ocorrencia' | 'equipe' | 'endereco', id: string, input?: 'numeric' | 'longo'): HTMLInputElement | HTMLTextAreaElement {

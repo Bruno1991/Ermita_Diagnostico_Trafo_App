@@ -19,6 +19,11 @@ describe('formulário do diagnóstico', () => {
     expect(trocarClasse(tri(), '220/380').kva).toBe(75);
   });
 
+  it('trocar a classe mantém a marca da equipe que veio da Folha (e não a cria)', () => {
+    expect(trocarClasse({ ...tri(), equipe: 'EQ', equipeDaFolha: 'EQ' }, '115/230').equipeDaFolha).toBe('EQ');
+    expect('equipeDaFolha' in trocarClasse(tri(), '115/230')).toBe(false);
+  });
+
   it('texto que não é número: aponta o campo; só o neutro ou só zeros não é medida', () => {
     expect(invalidos({ ...tri(), neutro: '12A' }).map((c) => c.rotulo)).toEqual(['Neutro (A)']);
     expect(temMedida({ ...medicoesVazias(), neutro: '5' })).toBe(false);
