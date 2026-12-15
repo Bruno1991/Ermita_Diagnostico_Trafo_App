@@ -15,7 +15,16 @@ test('no hub: equipe da Folha, a ocorrência da lista traz a UTM e tudo vai para
   await comTurno(page);
   await page.goto('/');
   await expect(page.locator('#trafo-equipe')).toHaveValue('CACPL84');
+  // Uma lista só: o campo do número abre com "Outro (digitar)" ou numa OS sem número.
+  await expect(page.locator('#ocorrencia-folha option')).toHaveText(['Escolher da Folha de Produção…', '2026123', 'S/N · 20L 667392 8737664', 'Outro (digitar)']);
+  await expect(page.locator('#trafo-ocorrencia')).toBeHidden();
+  await page.locator('#ocorrencia-folha').selectOption({ label: 'Outro (digitar)' });
+  await expect(page.locator('#trafo-ocorrencia')).toBeFocused();
+  await page.locator('#ocorrencia-folha').selectOption({ label: '2026123' });
+  await expect(page.locator('#trafo-ocorrencia')).toBeHidden();
+  await expect(page.locator('#trafo-ocorrencia')).toHaveValue('2026123');
   await page.locator('#ocorrencia-folha').selectOption({ label: 'S/N · 20L 667392 8737664' });
+  await expect(page.locator('#trafo-ocorrencia')).toHaveValue('');
   await expect(page.locator('#trafo-endereco')).toHaveValue('20L 667392 8737664');
   await expect(page.locator('#trafo-ocorrencia')).toBeFocused();
   await page.locator('#trafo-ocorrencia').fill('2026777');
@@ -28,6 +37,7 @@ test('no hub: equipe da Folha, a ocorrência da lista traz a UTM e tudo vai para
   await expect(page.locator('#trafo-ocorrencia')).toHaveValue('2026777'); // trocar o nível não apaga a identificação
   await page.reload();
   await expect(page.locator('#trafo-ocorrencia')).toHaveValue('2026777');
+  await expect(page.locator('#ocorrencia-folha')).toHaveValue('1'); // a S/N volta escolhida pela UTM no endereço
   await expect(page.locator('#trafo-equipe')).toHaveValue('CACPL84');
 });
 

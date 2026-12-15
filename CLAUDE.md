@@ -33,8 +33,9 @@ pnpm release "o que mudou"            # sobe a versão, confere, commit, push e 
   superestima a nominal e esconde sobrecarga. Tensão nominal é só exemplo no campo, nunca valor preenchido.
 - Identificação do serviço como no Acionamento (`ocorrencia`, `equipe`, `endereco` em `Medicoes`, opcionais): vai no topo do PDF,
   no texto copiado e no rótulo do histórico. As medições não têm relação com as da Folha (são do barramento do trafo).
-- No hub (`kit-campo/turno`), a equipe vem do cabeçalho da Folha e a lista das ocorrências da Folha (`campoOcorrencia`, do kit), acima do
-  número, preenche o número e a UTM; OS sem número traz só a UTM. Fora do hub não há lista.
+- No hub (`kit-campo/turno`), a equipe vem do cabeçalho da Folha e o número da ocorrência é escolhido numa lista só
+  (`campoOcorrencia`, do kit): as ocorrências da Folha (preenchem o número e a UTM) e "Outro (digitar)", que mostra o campo do
+  número (como a OS sem número, que traz só a UTM). Fora do hub não há lista.
 
 Assinatura: variáveis `ERMITA_TRAFO_*` em `C:\dev\.env`, chave em `C:\dev\.secrets`; as publicações usam a chave do hub. **Perder
 a chave impede atualizar os celulares.**
