@@ -1,9 +1,10 @@
-import { Activity, Gauge, Zap } from 'lucide';
+import { Activity, ClipboardPaste, Gauge, Zap } from 'lucide';
 import { acoesFormulario } from 'kit-campo/acoes';
 import type { TelaProps } from 'kit-campo/app-registros';
 import { copiarTexto } from 'kit-campo/copiar';
-import { BTN_PRIMARY_LG, byId, CALLOUT, h, icon, inputAttrs, marcarFaltando, PAINEL, secao } from 'kit-campo/dom';
+import { BTN_PRIMARY_LG, btn, byId, CALLOUT, h, icon, inputAttrs, marcarFaltando, PAINEL, secao } from 'kit-campo/dom';
 import { showToast } from 'kit-campo/feedback';
+import { lerTurno } from 'kit-campo/turno';
 import {
   type AjusteTensao,
   type Carregamento,
@@ -23,6 +24,7 @@ import {
   simulacaoLinhas,
   textoDiagnostico,
 } from './calculo';
+import { osComMedicao, usarMedicoes } from './folha';
 import { camposDe, type Campo, estaVazio, invalidos, medicao, type Medicoes, temMedida, trocarClasse } from './medicoes';
 
 /** Situação do valor: selo sólido com texto branco (texto colorido não tem contraste em todo tema). */
@@ -213,6 +215,26 @@ export function trafoScreen(p: TelaProps<Medicoes>): HTMLElement {
     void copiarTexto(textoDiagnostico(m, diagnosticar(m)), 'Diagnóstico copiado.');
   }
 
+  /** Só no hub, com medidas numa OS comercial da Folha: preenche os campos vazios com elas. */
+  function botaoFolha(): HTMLElement[] {
+    if (!osComMedicao(lerTurno())) return [];
+    const usar = (): void => {
+      const os = osComMedicao(lerTurno());
+      if (!os) return;
+      const { d: novo, usadas, fora } = usarMedicoes(d, os);
+      const daOS = `da OS ${os.numero || 'S/N'}`;
+      if (!usadas) {
+        showToast(`Nada a preencher: os campos já têm valor ou as medidas ${daOS} não são deste nível de tensão.`, 'info');
+        return;
+      }
+      d = novo;
+      desenharCampos();
+      mudou();
+      showToast(`${usadas === 1 ? '1 medida' : `${usadas} medidas`} ${daOS}.${fora > 0 ? ' Algumas não cabem neste nível de tensão: confira.' : ''}`, 'success');
+    };
+    return [h('button', { type: 'button', id: 'btn-usar-folha', class: `${btn('outline')} w-full`, onClick: usar }, icon(ClipboardPaste, 'w-5 h-5'), 'Usar medições da Folha')];
+  }
+
   desenharKvas();
   desenharCampos();
   desenharResultado();
@@ -225,6 +247,7 @@ export function trafoScreen(p: TelaProps<Medicoes>): HTMLElement {
       Zap,
       h('div', null, h('label', { for: 'trafo-classe', class: 'lbl' }, 'Nível de tensão'), selClasse),
       h('div', null, h('label', { for: 'trafo-kva', class: 'lbl' }, 'Transformador'), selKva),
+      ...botaoFolha(),
       campos,
       h(
         'button',

@@ -31,6 +31,8 @@ pnpm release "o que mudou"            # sobe a versão, confere, commit, push e 
 - O hub pode voltar sozinho à versão anterior deste módulo: formato gravado novo tem de ser legível pela anterior.
 - Corrente nominal pela fórmula, não pela tabela 115/230 de `design/Diagnostico_Transformador_Atualizado.html`, que
   superestima a nominal e esconde sobrecarga. Tensão nominal é só exemplo no campo, nunca valor preenchido.
+- No hub, se a Folha tem uma OS comercial com medidas, aparece "Usar medições da Folha" (`src/folha.ts`, lê `kit-campo/turno`):
+  copia correntes e tensões só para os campos vazios do nível de tensão escolhido. Fora do hub o botão não existe.
 
 Assinatura: variáveis `ERMITA_TRAFO_*` em `C:\dev\.env`, chave em `C:\dev\.secrets`; as publicações usam a chave do hub. **Perder
 a chave impede atualizar os celulares.**
