@@ -42,7 +42,7 @@ describe('formulário do diagnóstico', () => {
 
 describe('identificação do serviço', () => {
   it('identificação conta como preenchido; semLeitura olha só as medidas', () => {
-    expect(estaVazio({ ...medicoesVazias(), equipe: 'CACPL84' })).toBe(false);
+    expect(estaVazio({ ...medicoesVazias(), equipe: 'CACPL84' })).toBe(true); // a equipe vem sozinha da Folha: não conta
     expect(semLeitura({ ...medicoesVazias(), equipe: 'CACPL84', ocorrencia: '1' })).toBe(true);
     expect(estaVazio({ ...medicoesVazias(), ocorrencia: '1' })).toBe(false);
     expect(estaVazio({ ...medicoesVazias(), endereco: '20L 1 2' })).toBe(false);

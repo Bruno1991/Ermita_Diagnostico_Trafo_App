@@ -50,8 +50,8 @@ export function trocarClasse(d: Medicoes, classe: Classe): Medicoes {
 /** Nenhuma medida digitada. */
 export const semLeitura = (d: Medicoes): boolean => camposDe(d.classe).every((c) => !c.ler(d).trim());
 
-/** Nada digitado. */
-export const estaVazio = (d: Medicoes): boolean => !d.ocorrencia.trim() && !d.equipe.trim() && !d.endereco.trim() && semLeitura(d);
+/** Nada digitado. A equipe não conta: no hub ela vem sozinha da Folha (e travaria o Editar do histórico). */
+export const estaVazio = (d: Medicoes): boolean => !d.ocorrencia.trim() && !d.endereco.trim() && semLeitura(d);
 
 /** Campos com texto que não é número ("12A"). */
 export const invalidos = (d: Medicoes): Campo[] => camposDe(d.classe).filter((c) => Number.isNaN(lerNumero(c.ler(d))));

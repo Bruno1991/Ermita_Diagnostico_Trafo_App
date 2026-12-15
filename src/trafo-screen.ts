@@ -217,7 +217,7 @@ export function trafoScreen(p: TelaProps<Medicoes>): HTMLElement {
 
   // No hub, um diagnóstico novo recebe a equipe do cabeçalho da Folha (gravada junto com a próxima alteração).
   const turno = lerTurno();
-  d.equipe = equipeAoAbrir(turno, p.reaberta === null && estaVazio(d)) ?? d.equipe;
+  d.equipe = equipeAoAbrir(turno, p.reaberta === null && estaVazio(d) && !d.equipe.trim()) ?? d.equipe;
 
   /** Campo de identificação: grava e só troca o texto do consolidado (o cálculo não muda). */
   function identificacaoCampo(chave: 'ocorrencia' | 'equipe' | 'endereco', id: string, input?: 'numeric' | 'longo'): HTMLInputElement | HTMLTextAreaElement {
