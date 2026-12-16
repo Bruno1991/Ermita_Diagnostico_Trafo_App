@@ -2,8 +2,8 @@ import { Activity, ClipboardList, Gauge, Zap } from 'lucide';
 import { acoesFormulario } from 'kit-campo/acoes';
 import type { TelaProps } from 'kit-campo/app-registros';
 import { copiarTexto } from 'kit-campo/copiar';
-import { BTN_PRIMARY_LG, byId, CALLOUT, h, icon, inputAttrs, marcarFaltando, PAINEL, secao } from 'kit-campo/dom';
-import { showToast } from 'kit-campo/feedback';
+import { BTN_PRIMARY_LG, byId, CALLOUT, h, icon, inputAttrs, PAINEL, secao } from 'kit-campo/dom';
+import { avisarFaltando } from 'kit-campo/feedback';
 import { campoOcorrencia, campoRotulado } from 'kit-campo/ocorrencia';
 import { lerTurno, receberEquipe } from 'kit-campo/turno';
 import {
@@ -130,7 +130,7 @@ export function trafoScreen(p: TelaProps<Medicoes>): HTMLElement {
         autocomplete: 'off',
         ...inputAttrs('decimal'),
         value: c.ler(d),
-        placeholder: c.exemplo ? `Ex.: ${c.exemplo}` : '',
+        placeholder: c.exemplo ? `Nominal ${c.exemplo} V` : '',
         onInput: (ev) => {
           c.gravar(d, (ev.target as HTMLInputElement).value);
           mudou();
@@ -193,12 +193,10 @@ export function trafoScreen(p: TelaProps<Medicoes>): HTMLElement {
   function validar(): boolean {
     const ruins = invalidos(d);
     const marcar = ruins.length ? ruins : temMedida(d) ? [] : camposDe(d.classe).slice(0, 1);
-    const primeiro = marcar[0];
-    if (!primeiro) return true;
-    for (const c of marcar) marcarFaltando(byId(c.id));
-    byId(primeiro.id).scrollIntoView({ behavior: 'smooth', block: 'center' });
-    showToast(ruins.length ? `Digite só o número em: ${ruins.map((c) => c.rotulo).join(', ')}.` : 'Informe pelo menos uma corrente de fase ou tensão.', 'warning');
-    return false;
+    return avisarFaltando(
+      marcar.map((c) => byId(c.id)),
+      ruins.length ? `Digite só o número em: ${ruins.map((c) => c.rotulo).join(', ')}.` : 'Informe pelo menos uma corrente de fase ou tensão.',
+    );
   }
 
   function calcular(): boolean {

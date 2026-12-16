@@ -25,7 +25,7 @@ export interface Campo {
   id: string;
   rotulo: string;
   grupo: 'corrente' | 'tensao' | 'tensaoFF';
-  /** Valor nominal, mostrado apagado no campo: exemplo, nunca entra como medida. */
+  /** Valor nominal, mostrado apagado no campo ("Nominal 127 V"): referência, nunca entra como medida. */
   exemplo: string;
   ler: (d: Medicoes) => string;
   gravar: (d: Medicoes, v: string) => void;

@@ -46,7 +46,7 @@ test('calcula, finaliza, baixa o PDF, edita e guarda a correção', async ({ pag
 test('sem medida ou com valor que não é número não calcula nem finaliza; a tensão nominal é só exemplo', async ({ page }) => {
   await page.goto(URL);
   await expect(page.locator('#trafo-van')).toHaveValue('');
-  await expect(page.locator('#trafo-van')).toHaveAttribute('placeholder', 'Ex.: 127');
+  await expect(page.locator('#trafo-van')).toHaveAttribute('placeholder', 'Nominal 127 V');
   await page.locator('#btn-finalizar').click();
   await expect(page.locator('.balao')).toHaveText('Informe pelo menos uma corrente de fase ou tensão.');
   await page.locator('#trafo-ia').fill('12A');

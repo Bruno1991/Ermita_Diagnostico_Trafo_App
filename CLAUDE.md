@@ -30,7 +30,7 @@ pnpm release "o que mudou"            # sobe a versão, confere, commit, push e 
 
 - O hub pode voltar sozinho à versão anterior deste módulo: formato gravado novo tem de ser legível pela anterior.
 - Corrente nominal pela fórmula, não pela tabela 115/230 de `design/Diagnostico_Transformador_Atualizado.html`, que
-  superestima a nominal e esconde sobrecarga. Tensão nominal é só exemplo no campo, nunca valor preenchido.
+  superestima a nominal e esconde sobrecarga. Tensão nominal aparece apagada no campo como referência ("Nominal 127 V"), nunca como valor preenchido.
 - Identificação do serviço como no Acionamento (`ocorrencia`, `equipe`, `endereco` em `Medicoes`, opcionais): vai no topo do PDF,
   no texto copiado e no rótulo do histórico. As medições não têm relação com as da Folha (são do barramento do trafo).
 - No hub (`kit-campo/turno`), a equipe vem do cabeçalho da Folha e o número da ocorrência é escolhido numa lista só

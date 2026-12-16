@@ -1,7 +1,7 @@
 import type { jsPDF } from 'jspdf';
 import type { PdfRegistros } from 'kit-campo/app-registros';
 import { type FotoPdf, type Linha, montarRelatorio } from 'kit-campo/pdf-base';
-import { dataArquivo } from 'kit-campo/texto';
+import { dataArquivo, numeroOuSN } from 'kit-campo/texto';
 import {
   type AjusteTensao,
   correnteNominal,
@@ -73,7 +73,7 @@ function linhasDiagnostico(dados: Medicoes): Linha[] {
 
 export function buildTrafoPdf(d: Medicoes, fotos: readonly FotoPdf[], geradoEm: Date): jsPDF {
   const titulo = 'DIAGNÓSTICO DE TRANSFORMADOR';
-  return montarRelatorio({ titulo, linhas: linhasDiagnostico(d), rodape: `${titulo} · OCORRÊNCIA ${dado(d.ocorrencia, 'S/N')} · ${kvaTexto(d.kva)} · ${d.classe} V` }, fotos, geradoEm);
+  return montarRelatorio({ titulo, linhas: linhasDiagnostico(d), rodape: `${titulo} · OCORRÊNCIA ${numeroOuSN(d.ocorrencia).toLocaleUpperCase('pt-BR')} · ${kvaTexto(d.kva)} · ${d.classe} V` }, fotos, geradoEm);
 }
 
 export const montar: PdfRegistros<Medicoes>['montar'] = (r, fotos) => ({
